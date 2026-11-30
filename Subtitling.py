@@ -20,7 +20,7 @@ def procesar_subtítulos(ventana, url, destino, idioma, ruta_cookie=None, progre
     return False
 
 
-def obtener_subtítulos_disponibles(url):
+def obtener_subtítulos_disponibles(url, archivo_de_cookie=None):
     subt_ydl_opts = {
         "quiet": True,
         "skip_download": True,
@@ -31,9 +31,17 @@ def obtener_subtítulos_disponibles(url):
             "Referer": "https://www.bilibili.com/",
         }
     }
+
+
+    if isinstance(archivo_de_cookie, dict) and archivo_de_cookie:
+        subt_ydl_opts.update(archivo_de_cookie)
+    elif isinstance(archivo_de_cookie, str) and archivo_de_cookie.strip():
+        subt_ydl_opts["cookiefile"] = archivo_de_cookie.strip()
+    else:
+        subt_ydl_opts.update(obtener_config_cookies("chrome"))
+
+    print("🧪 Opciones subtítulos:", subt_ydl_opts)
     
-    
-    subt_ydl_opts.update()
     try:
         with YoutubeDL(subt_ydl_opts) as ydl: # type: ignore
             info = ydl.extract_info(url, download=False)
