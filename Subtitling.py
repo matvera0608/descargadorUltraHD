@@ -105,10 +105,11 @@ def obtener_subtítulos_disponibles(url, archivo_de_cookie=None):
     except Exception as e:
         print(f"Error al obtener subtítulos: {e}")
         return [], []
-    
-def descargar_subtítulos(ventana, url, destino, idioma, archivos_de_cookie=None):
+
+
+def descargar_subtítulos(ventana, url, destino, idioma, archivo_de_cookie=None):
     try:
-        idiomas, info = obtener_subtítulos_disponibles(url, archivos_de_cookie)
+        idiomas, info = obtener_subtítulos_disponibles(url, archivo_de_cookie)
         
         if not idiomas:
             mostrar_aviso(ventana, "No hay subtítulos", colors["error"])
@@ -161,13 +162,13 @@ def descargar_subtítulos(ventana, url, destino, idioma, archivos_de_cookie=None
         
         if "bilibili.com" in urlparse(url).netloc.lower():
             opts.pop("cookiefile", None)
-            subt_ydl_opts.update(obtener_config_cookies("chrome"))
+            opts.update(obtener_config_cookies("chrome"))
         elif isinstance(archivo_de_cookie, dict) and archivo_de_cookie:
-            subt_ydl_opts.update(archivo_de_cookie)
+            opts.update(archivo_de_cookie)
         elif isinstance(archivo_de_cookie, str) and archivo_de_cookie.strip():
-            subt_ydl_opts["cookiefile"] = archivo_de_cookie.strip()
+            opts["cookiefile"] = archivo_de_cookie.strip()
         else:
-            subt_ydl_opts.update(obtener_config_cookies("chrome"))
+            opts.update(obtener_config_cookies("chrome"))
            
            
         with YoutubeDL(opts) as ydl:
