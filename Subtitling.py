@@ -32,8 +32,12 @@ def obtener_subtítulos_disponibles(url, archivo_de_cookie=None):
         }
     }
 
+    es_de_bilibili = "bilibili.com" in urlparse(url).netloc.lower()
 
-    if isinstance(archivo_de_cookie, dict) and archivo_de_cookie:
+    if es_de_bilibili:
+        subt_ydl_opts.pop("cookiefile", None)
+        subt_ydl_opts.update(obtener_config_cookies("chrome"))
+    elif isinstance(archivo_de_cookie, dict) and archivo_de_cookie:
         subt_ydl_opts.update(archivo_de_cookie)
     elif isinstance(archivo_de_cookie, str) and archivo_de_cookie.strip():
         subt_ydl_opts["cookiefile"] = archivo_de_cookie.strip()
@@ -155,11 +159,18 @@ def descargar_subtítulos(ventana, url, destino, idioma, archivos_de_cookie=None
         
         opts.update(obtener_opciones_de_deno())
         
-        if archivos_de_cookie:
-           opts["cookiefile"] = archivos_de_cookie
+        if "bilibili.com" in urlparse(url).netloc.lower():
+            opts.pop("cookiefile", None)
+            subt_ydl_opts.update(obtener_config_cookies("chrome"))
+        elif isinstance(archivo_de_cookie, dict) and archivo_de_cookie:
+            subt_ydl_opts.update(archivo_de_cookie)
+        elif isinstance(archivo_de_cookie, str) and archivo_de_cookie.strip():
+            subt_ydl_opts["cookiefile"] = archivo_de_cookie.strip()
+        else:
+            subt_ydl_opts.update(obtener_config_cookies("chrome"))
            
            
-        with YoutubeDL(opts) as ydl: # pyright: ignore[reportArgumentType]
+        with YoutubeDL(opts) as ydl:
             ydl.download([url])
             
         
