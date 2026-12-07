@@ -108,38 +108,41 @@ def detectar_error_de_cookies(error):
 
 
 
+
 def ejecutar_ydl_con_respaldo_cookies(opts_base, url, download=True, ruta_cookie_respaldo=None):
-  opts_intento = opts_base.copy()
-  try:
-    with YoutubeDL(opts_intento) as ydl:  # type: ignore
-      return ydl.extract_info(url, download=download)
-  except Exception as e:
-    if not detectar_error_de_cookies(e) or "cookiesfrombrowser" not in opts_intento:
-      raise
+    opts_intento = opts_base.copy()
+
+    try:
+        with YoutubeDL(opts_intento) as ydl:  # type: ignore
+            return ydl.extract_info(url, download=download)
+
+    except Exception as e:
+        if not detectar_error_de_cookies(e) or "cookiesfrombrowser" not in opts_intento:
+            raise
+
+        error_original = e
 
     print(
         "⚠️ Falló extracción desde navegador, probando respaldo de cookies..."
     )
+
     opts_respaldo = opts_base.copy()
     opts_respaldo.pop("cookiesfrombrowser", None)
 
-    if (not ruta_cookie_respaldo
+    if (
+        not ruta_cookie_respaldo
         or not os.path.isfile(ruta_cookie_respaldo)
-        or os.path.getsize(ruta_cookie_respaldo) > 0
+        or os.path.getsize(ruta_cookie_respaldo) == 0
     ):
         print("⚠️ No existe un archivo de cookies de respaldo disponible.")
-        raise
+        raise error_original
+
     opts_respaldo["cookiefile"] = ruta_cookie_respaldo
 
     print("========== RESPALDO DE COOKIES ==========")
     print("Archivo:", ruta_cookie_respaldo)
     print("Existe:", os.path.isfile(ruta_cookie_respaldo))
-    print(
-        "Tamaño:",
-        os.path.getsize(ruta_cookie_respaldo)
-        if os.path.isfile(ruta_cookie_respaldo)
-        else 0
-    )
+    print("Tamaño:", os.path.getsize(ruta_cookie_respaldo))
     print("Cookiefile configurado:", "cookiefile" in opts_respaldo)
     print("=========================================")
 
