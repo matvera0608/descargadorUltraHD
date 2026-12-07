@@ -311,8 +311,6 @@ def descargar(ventana, url, modo_descarga, subtitulos, idioma):
             if subtitulos:
                 procesar_subtítulos(ventana, url, destino, idioma)
                 mostrar_aviso(ventana, "Se descargará el video junto con los subtítulos...", colors["text"])
-            else:
-                mostrar_aviso(ventana, "Se descargará el video...", colors["text"])
         
         # Errores inesperados propios de yt-dlp
         except DownloadError as e:
