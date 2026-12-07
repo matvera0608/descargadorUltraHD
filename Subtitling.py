@@ -35,20 +35,19 @@ def obtener_subtítulos_disponibles(url, archivo_de_cookie=None):
     es_de_bilibili = "bilibili.com" in urlparse(url).netloc.lower()
 
     if es_de_bilibili:
-        subt_ydl_opts.pop("cookiefile", None)
-        subt_ydl_opts.update(obtener_config_cookies("chrome"))
+      subt_ydl_opts.pop("cookiefile", None)
+      subt_ydl_opts.update(obtener_config_cookies("edge"))
     elif isinstance(archivo_de_cookie, dict) and archivo_de_cookie:
-        subt_ydl_opts.update(archivo_de_cookie)
+      subt_ydl_opts.update(archivo_de_cookie)
     elif isinstance(archivo_de_cookie, str) and archivo_de_cookie.strip():
-        subt_ydl_opts["cookiefile"] = archivo_de_cookie.strip()
+      subt_ydl_opts["cookiefile"] = archivo_de_cookie.strip()
     else:
-        subt_ydl_opts.update(obtener_config_cookies("chrome"))
+      subt_ydl_opts.update(obtener_config_cookies("edge"))
 
     print("🧪 Opciones subtítulos:", subt_ydl_opts)
     
     try:
-        with YoutubeDL(subt_ydl_opts) as ydl: # type: ignore
-            info = ydl.extract_info(url, download=False)
+        info = ejecutar_ydl_con_respaldo_cookies(subt_ydl_opts, url, download=False,ruta_cookie_respaldo=carpeta_destino_cookies)
             
         print("========== SUBTÍTULOS ==========")
         print(info.get("subtitles"))
@@ -104,7 +103,7 @@ def obtener_subtítulos_disponibles(url, archivo_de_cookie=None):
     
     except Exception as e:
         print(f"Error al obtener subtítulos: {e}")
-        return [], []
+        return [], {}
 
 
 def descargar_subtítulos(ventana, url, destino, idioma, archivo_de_cookie=None):
@@ -161,18 +160,16 @@ def descargar_subtítulos(ventana, url, destino, idioma, archivo_de_cookie=None)
         opts.update(obtener_opciones_de_deno())
         
         if "bilibili.com" in urlparse(url).netloc.lower():
-            opts.pop("cookiefile", None)
-            opts.update(obtener_config_cookies("chrome"))
+          opts.pop("cookiefile", None)
+          opts.update(obtener_config_cookies("edge"))
         elif isinstance(archivo_de_cookie, dict) and archivo_de_cookie:
-            opts.update(archivo_de_cookie)
+          opts.update(archivo_de_cookie)
         elif isinstance(archivo_de_cookie, str) and archivo_de_cookie.strip():
-            opts["cookiefile"] = archivo_de_cookie.strip()
+          opts["cookiefile"] = archivo_de_cookie.strip()
         else:
-            opts.update(obtener_config_cookies("chrome"))
-           
-           
-        with YoutubeDL(opts) as ydl:
-            ydl.download([url])
+          opts.update(obtener_config_cookies("edge"))
+
+        ejecutar_ydl_con_respaldo_cookies(opts, url, download=True, ruta_cookie_respaldo=carpeta_destino_cookies)
             
         
         archivo_sub = glob.glob(os.path.join(destino, "*.srt"))

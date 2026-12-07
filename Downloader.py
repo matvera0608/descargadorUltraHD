@@ -286,9 +286,7 @@ def descargar(ventana, url, modo_descarga, subtitulos, idioma):
                 print("hook activo =", getattr(hook_progreso, "activo", None))
                 print("archivo actual =", getattr(hook_progreso, "archivo_actual", None))
                 
-                info = ejecutar_ydl_con_respaldo_cookies(
-              ydl_opts, url, download=True
-          ) #Así tengo puesto
+                info = ejecutar_ydl_con_respaldo_cookies(ydl_opts, url, download=True) #Así tengo puesto
                 
                 #La descarga se cancela
                 if cancelado:
