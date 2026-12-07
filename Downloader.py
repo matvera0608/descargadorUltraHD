@@ -235,10 +235,7 @@ def descargar(ventana, url, modo_descarga, subtitulos, idioma):
             ydl_opts_descargar_audio_mp3(plantilla, hook_progreso)
             if modo_descarga == "mp3"
             else ydl_opts_descargar_video_mp4(plantilla, hook_progreso)
-        )
-        
-        print("YDLOPTS:")
-        print(ydl_opts)
+            )
         
         ##Si tengo así el diccionario ydl_opts arriba del if donde verifica la ruta del FFMPEG, ¿Tirará algún error posible a la hora de ejecutar?
         ydl_opts.update({
@@ -265,9 +262,11 @@ def descargar(ventana, url, modo_descarga, subtitulos, idioma):
                 "Referer": "https://www.bilibili.com/"
                 }
             })
-        
+
+        print("YDLOPTS:")
+        print(ydl_opts)
+
         ventana_de_descarga = mostrar_descarga(ventana)
-    
     #Errores relacionados a la preparación de descarga
     except Exception as e:
         print("ERROR:", e)

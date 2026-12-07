@@ -123,15 +123,13 @@ def ejecutar_ydl_con_respaldo_cookies(opts_base, url, download=True, ruta_cookie
     opts_respaldo = opts_base.copy()
     opts_respaldo.pop("cookiesfrombrowser", None)
 
-    if (
-        ruta_cookie_respaldo
-        and os.path.isfile(ruta_cookie_respaldo)
-        and os.path.getsize(ruta_cookie_respaldo) > 0
+    if (not ruta_cookie_respaldo
+        or not os.path.isfile(ruta_cookie_respaldo)
+        or os.path.getsize(ruta_cookie_respaldo) > 0
     ):
-      opts_respaldo["cookiefile"] = ruta_cookie_respaldo
-
-    with YoutubeDL(opts_respaldo) as ydl:  # type: ignore
-      return ydl.extract_info(url, download=download)
+        print("⚠️ No existe un archivo de cookies de respaldo disponible.")
+        raise
+    opts_respaldo["cookiefile"] = ruta_cookie_respaldo
 
     print("========== RESPALDO DE COOKIES ==========")
     print("Archivo:", ruta_cookie_respaldo)
@@ -144,3 +142,6 @@ def ejecutar_ydl_con_respaldo_cookies(opts_base, url, download=True, ruta_cookie
     )
     print("Cookiefile configurado:", "cookiefile" in opts_respaldo)
     print("=========================================")
+
+    with YoutubeDL(opts_respaldo) as ydl:  # type: ignore
+        return ydl.extract_info(url, download=download)
