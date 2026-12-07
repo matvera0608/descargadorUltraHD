@@ -1,0 +1,35 @@
+
+{
+    "youtube": {
+        "nombre": "YouTube",
+        "cookies": false,
+        "descarga": true,
+        "subtitulos": true,
+        "metadatos": true,
+        "estado": "compatible"
+    },
+    "bilibili": {
+        "nombre": "Bilibili",
+        "cookies": true,
+        "descarga": false,
+        "subtitulos": true,
+        "metadatos": true,
+        "estado": "compatibilidad_parcial"
+    },
+    "vimeo": {
+        "nombre": "Vimeo",
+        "cookies": false,
+        "descarga": true,
+        "subtitulos": true,
+        "metadatos": true,
+        "estado": "compatible"
+    },
+    "dailymotion": {
+        "nombre": "Dailymotion",
+        "cookies": false,
+        "descarga": true,
+        "subtitulos": true,
+        "metadatos": true,
+        "estado": "compatible"
+    }
+}

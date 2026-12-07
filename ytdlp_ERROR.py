@@ -18,7 +18,7 @@ def mostrar_mensajes_de_errores_específicos(error):
 
        if "http error 403" in mensaje or "403: forbidden" in mensaje or "access denied" in mensaje:
               return (
-              "🚫 El servidor o CDN rechazó la descarga directa (HTTP 403 Forbidden), "
+              "🚫 El servidor o CDN rechazó la descarga directa (HTTP 403 Forbidden),\n"
               "aunque el video pueda verse en el navegador."
               )
 

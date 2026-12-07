@@ -80,7 +80,7 @@ def procesar_cookies():
         return False
 
 
-NAVEGADOR_COOKIES = "edge"  # o "firefox"
+NAVEGADOR_COOKIES = "edge"
 
 
 def obtener_config_cookies(navegador=NAVEGADOR_COOKIES, perfil=None):
@@ -105,8 +105,6 @@ def detectar_error_de_cookies(error):
       "cookiesfrombrowser",
   )
   return any(mensaje_error in mensaje for mensaje_error in errores)
-
-
 
 
 def ejecutar_ydl_con_respaldo_cookies(opts_base, url, download=True, ruta_cookie_respaldo=None):
