@@ -1,10 +1,10 @@
 import os, shutil, glob
+from yt_dlp import YoutubeDL
 
 carpeta_de_cookies = os.path.join(os.path.expanduser("~"), "Downloads")
 carpeta_destino_cookies = os.path.join(os.path.expanduser("~"), "AppData", "Roaming", "yt-dlp", "cookies.txt")
 
 def procesar_cookies():
-    
     carpeta_de_destino = os.path.dirname(carpeta_destino_cookies)
     
     if not os.path.exists(carpeta_de_destino):
@@ -61,7 +61,7 @@ def procesar_cookies():
         return False
     
     print(f"✅ Mejor cookie seleccionada:" 
-            f"{os.path.basename(mejor_archivo)}")
+        f"{os.path.basename(mejor_archivo)}")
         
     # ==========================================================
     # 3. MOVER LA NUEVA COOKIE AL DESTINO
@@ -80,8 +80,49 @@ def procesar_cookies():
         return False
 
 
-def obtener_config_cookies(navegador="chrome"):
-  navegador = (navegador or "").strip().lower()
-  if not navegador:
-    return {}
-  return {"cookiesfrombrowser": (navegador,)}
+NAVEGADOR_COOKIES = "edge"  # o "firefox"
+
+
+def obtener_config_cookies(navegador=NAVEGADOR_COOKIES, perfil=None):
+    navegador_limpio = (navegador or "").strip().lower()
+    if not navegador_limpio:
+        return {}
+
+    perfil_limpio = (perfil or "").strip()
+    if perfil_limpio:
+        return {"cookiesfrombrowser": (navegador_limpio, perfil_limpio)}
+
+    return {"cookiesfrombrowser": (navegador_limpio,)}
+
+
+def detectar_error_de_cookies(error):
+  mensaje = str(error).lower()
+  errores = (
+      "could not copy",
+      "cookie database",
+      "failed to decrypt",
+      "dpapi",
+      "cookiesfrombrowser",
+  )
+  return any(mensaje_error in mensaje for mensaje_error in errores)
+
+
+
+def ejecutar_ydl_con_respaldo_cookies(
+    opts_base, url, download=True, ruta_cookie_respaldo=None
+):
+  opts_intento = opts_base.copy()
+  try:
+    with YoutubeDL(opts_intento) as ydl:  # type: ignore
+      return ydl.extract_info(url, download=download)
+  except Exception as e:
+    if not detectar_error_de_cookies(e) or "cookiesfrombrowser" not in opts_intento:
+      raise
+
+    opts_respaldo = opts_base.copy()
+    opts_respaldo.pop("cookiesfrombrowser", None)
+    if ruta_cookie_respaldo and os.path.isfile(ruta_cookie_respaldo):
+      opts_respaldo["cookiefile"] = ruta_cookie_respaldo
+
+    with YoutubeDL(opts_respaldo) as ydl:  # type: ignore
+      return ydl.extract_info(url, download=download)

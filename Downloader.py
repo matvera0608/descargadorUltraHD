@@ -257,12 +257,13 @@ def descargar(ventana, url, modo_descarga, subtitulos, idioma):
         
         
         if es_de_bilibili:
-            ydl_opts.update(obtener_config_cookies("chrome")),
+            ydl_opts.update(obtener_config_cookies("edge"))
+
             ydl_opts.update({
-                "http_headers": {
+            "http_headers": {
                 "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64)",
                 "Referer": "https://www.bilibili.com/"
-                },
+                }
             })
         
         ventana_de_descarga = mostrar_descarga(ventana)
@@ -285,14 +286,17 @@ def descargar(ventana, url, modo_descarga, subtitulos, idioma):
                 print("hook activo =", getattr(hook_progreso, "activo", None))
                 print("archivo actual =", getattr(hook_progreso, "archivo_actual", None))
                 
-                info = ydl.extract_info(url, download=True)
+                info = ejecutar_ydl_con_respaldo_cookies(
+              ydl_opts, url, download=True
+          ) #Así tengo puesto
                 
                 #La descarga se cancela
                 if cancelado:
                     return
-                
-                archivo_final = ydl.prepare_filename(info) #¿este es el que debo reemplazar, verdad?
-            
+
+                with YoutubeDL(ydl_opts) as ydl_aux:
+                    archivo_final = ydl_aux.prepare_filename(info)
+                    
             #Post procesamiento
             
             if modo_descarga == "mp3":
@@ -310,7 +314,7 @@ def descargar(ventana, url, modo_descarga, subtitulos, idioma):
                 
             #Así está bien este if?
             if subtitulos:
-                procesar_subtítulos(ventana, url, destino, idioma, ruta_cookie)
+                procesar_subtítulos(ventana, url, destino, idioma)
                 mostrar_aviso(ventana, "Se descargará el video junto con los subtítulos...", colors["text"])
             else:
                 mostrar_aviso(ventana, "Se descargará el video...", colors["text"])
