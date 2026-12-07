@@ -216,7 +216,8 @@ def descargar(ventana, url, modo_descarga, subtitulos, idioma):
     
     print("🟢 NUEVA DESCARGA")
     
-    es_de_bilibili = "bilibili" in url.lower()    
+    es_de_bilibili = detectar_plataforma(url)    
+
     destino = diálogo.askdirectory(title="¿Dónde querés descargar tu video?")
     if not destino:
         return
@@ -226,7 +227,6 @@ def descargar(ventana, url, modo_descarga, subtitulos, idioma):
     ventana_de_descarga = None
     
     try:
-    
         plantilla = os.path.join(destino, "%(title)s.%(ext)s")
         
         ruta_FFMPEG = obtener_ruta_ffmpeg(ventana)
@@ -279,21 +279,19 @@ def descargar(ventana, url, modo_descarga, subtitulos, idioma):
         global descarga_en_proceso
         print("🧵 Entró a tarea()")
         try:
-            with YoutubeDL(ydl_opts) as ydl: #type: ignore
-                
-                print("🔎 ANTES DE EXTRACT_INFO")
-                print("cancelado =", cancelado)
-                print("hook activo =", getattr(hook_progreso, "activo", None))
-                print("archivo actual =", getattr(hook_progreso, "archivo_actual", None))
-                
-                info = ejecutar_ydl_con_respaldo_cookies(ydl_opts, url, download=True) #Así tengo puesto
-                
-                #La descarga se cancela
-                if cancelado:
-                    return
+            print("🔎 ANTES DE EXTRACT_INFO")
+            print("cancelado =", cancelado)
+            print("hook activo =", getattr(hook_progreso, "activo", None))
+            print("archivo actual =", getattr(hook_progreso, "archivo_actual", None))
+            
+            info = ejecutar_ydl_con_respaldo_cookies(ydl_opts, url, download=True, ruta_cookie_respaldo=carpeta_destino_cookies) #Así tengo puesto
+            
+            #La descarga se cancela
+            if cancelado:
+                return
 
-                with YoutubeDL(ydl_opts) as ydl_aux:
-                    archivo_final = ydl_aux.prepare_filename(info)
+            with YoutubeDL(ydl_opts) as ydl_aux:
+                archivo_final = ydl_aux.prepare_filename(info)
                     
             #Post procesamiento
             
