@@ -1,23 +1,52 @@
-from yt_dlp import YoutubeDL
 from urllib.parse import urlparse, parse_qs
-import string, re
+import string, re, threading
 from Deno import *
 from Cookies import *
 from Elementos import *
 from yt_dlp_UPDATES import *
 
 
-def procesar_subtítulos(ventana, url, destino, idioma, ruta_cookie=None, progreso=None):
-  try:
-    descarga_exitosa = descargar_subtítulos(ventana, url, destino, idioma, ruta_cookie)
-    if descarga_exitosa:
-        mostrar_aviso(ventana, "SUBTÍTULO DESCARGADO CORRECTAMENTE", colors["successfully"])
-    else:
-        mostrar_aviso(ventana, "ERROR AL DESCARGAR SUBTÍTULO", colors["error"])
-  except Exception as e:
-    cerrar_seguro(progreso)
-    print(f"Error al descargar subtítulos: {e}")
-    return False
+def procesar_subtítulos(ventana, url, destino, idioma, ruta_cookie=None, progreso=None, en_segundo_plano=None, cola_de_eventos=None, on_finalizar=None):
+    def aviso(texto, color):
+        if ventana is None:
+            return
+        try:
+            if ventana.winfo_exists():
+                ventana.after(0, lambda: mostrar_aviso(ventana, texto, color))
+        except Exception:
+            pass
+    def ejecutar():
+        try:
+            descarga_exitosa = descargar_subtítulos(ventana, url, destino, idioma, ruta_cookie)
+            if descarga_exitosa:
+                aviso("SUBTÍTULO DESCARGADO CORRECTAMENTE", colors["successfully"])
+            else:
+                aviso("ERROR AL DESCARGAR SUBTÍTULO", colors["error"])
+        except Exception as e: #Este Exception sirve para controlar mejor las excepciones en caso de que ocurra un fallo.
+            if progreso is not None:
+                try:
+                    ventana.after(0, lambda: cerrar_seguro(progreso))
+                except Exception:
+                    pass
+            print(f"Error al descargar subtítulos: {e}")
+
+        if cola_de_eventos is not None:
+            cola_de_eventos.put(("subtitulos_listos", descarga_exitosa, idioma)) #¿Qué hace el put?
+
+        if on_finalizar is not None and ventana is not None:
+            try:
+                ventana.after(0, lambda: on_finalizar(descarga_exitosa))
+            except Exception:
+                pass
+
+        return descarga_exitosa
+
+    if en_segundo_plano:
+        hilo = threading.Thread(target=ejecutar, daemon=True)
+        hilo.start()
+        return hilo
+    
+    return ejecutar()
 
 
 def obtener_subtítulos_disponibles(url, archivo_de_cookie=None):
