@@ -44,25 +44,63 @@ def cargar_subtitulos(evento=None):
      url = entry_Link.get().replace(" ", "").strip()
 
      if not urlHTTP.match(url):
+          btnDescargar.configure(state="disabled")
+          chBox_subtitular.configure(state="disabled")
+          cbBox_subtitulos.configure(values=[])
+          cbBox_subtitulos.set("")
           return
 
-     ruta_de_cookie = None
+     # 1. Habilitar descarga de inmediato, antes de leer cookies o red
+     btnDescargar.configure(state="normal")
+     chBox_subtitular.configure(state="normal")
 
-     if "bilibili" in url.lower():
-          ruta_de_cookie = procesar_cookies()
-     
-     print("🔎 URL para buscar subtítulos:", url)
-     
-     idiomas, info = obtener_subtítulos_disponibles(url, ruta_de_cookie)
+     # 2. Variables locales/encapsuladas dentro de la función
+     if not hasattr(cargar_subtitulos, "_job_id"):
+          cargar_subtitulos._job_id = 0
+     if not hasattr(cargar_subtitulos, "_lock"):
+          cargar_subtitulos._lock = threading.Lock()
 
-     print("📝 IDIOMAS ENCONTRADOS:", idiomas)
+     with cargar_subtitulos._lock:
+          cargar_subtitulos._job_id += 1
+          job_id_actual = cargar_subtitulos._job_id
 
-     cbBox_subtitulos.configure(values=idiomas)
+     cbBox_subtitulos.configure(font=("Arial", 8))
+     cbBox_subtitulos.set("Buscando...")
 
-     if idiomas:
-          cbBox_subtitulos.set(idiomas[0])
-     else:
-          cbBox_subtitulos.set("")
+     def worker(url_objetivo, job_id):
+          ruta_de_cookie = None
+          idiomas = []
+
+          try:
+               if "bilibili" in url_objetivo.lower():
+                    ruta_de_cookie = procesar_cookies()
+
+               print("🔎 URL para buscar subtítulos:", url_objetivo)
+               idiomas, _ = obtener_subtítulos_disponibles(url_objetivo, ruta_de_cookie)
+               print("📝 IDIOMAS ENCONTRADOS:", idiomas)
+          except Exception as e:
+               print(f"Error al cargar subtítulos en segundo plano: {e}")
+               idiomas = []
+
+          def actualizar_ui():
+               # Ignora respuestas viejas si el usuario cambió el link mientras cargaba
+               if job_id != getattr(cargar_subtitulos, "_job_id", job_id):
+                    return
+               try:
+                    if not cbBox_subtitulos.winfo_exists():
+                         return
+                    cbBox_subtitulos.configure(values=idiomas)
+                    cbBox_subtitulos.set(idiomas[0] if idiomas else "")
+               except tk.TclError:
+                    pass
+
+          try:
+               if interfaz.winfo_exists():
+                    interfaz.after(0, actualizar_ui)
+          except tk.TclError:
+               pass
+
+     threading.Thread(target=worker, args=(url, job_id_actual), daemon=True).start()
 
 interfaz = ctk.CTk()
 interfaz.title("aTube Ramiro")
